@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deslot slot car racing</title>
+<meta name="claude:search" content="A realistic 3D slot car racing game, like a Scalextric or Carrera home set. Pick from five tracks and four rooms, then hold a trigger to race rivals over timed laps, chase a ghost, or run a season. The trigger can be this device, a second phone or tablet, or a hand squeeze seen by the camera.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deslot">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="theme-color" content="#0c0d10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,700;1,800&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#e01b24;--ink:#fff;--glass:rgba(14,15,18,.74);--lane:#e01b24;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c0d10;color:var(--ink);font:500 16px/1.4 Saira,system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.scr{position:fixed;inset:0;display:none;pointer-events:none}.scr>*{pointer-events:auto}
+body[data-s=menu] #menu,body[data-s=race] #hud,body[data-s=res] #res,body[data-s=pad] #pad{display:block}
+.cta{background:var(--red);font:italic 800 26px/1 "Saira Condensed",Saira,sans-serif;padding:15px 30px 16px;border-radius:6px;min-height:56px;white-space:nowrap}
+.cta:hover{background:#f32a33}.cta:active{transform:translateY(1px)}
+.lite{background:rgba(255,255,255,.14);border-radius:6px;padding:10px 16px;min-height:44px}.lite:hover{background:rgba(255,255,255,.24)}
+.ic{width:46px;height:46px;border-radius:50%;background:var(--glass);display:grid;place-items:center}.ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body data-s="menu">
+<canvas id="gl"></canvas>
+<style>
+#menu::before{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(transparent,rgba(8,9,11,.82) 62%);pointer-events:none}
+#menu::after{content:"";position:absolute;inset:0 0 auto;height:26%;background:linear-gradient(rgba(8,9,11,.5),transparent);pointer-events:none;z-index:-1}
+#top{position:absolute;top:calc(14px + var(--st));left:calc(22px + var(--sl));right:calc(18px + var(--sr));display:flex;gap:10px;align-items:center}
+#top h1{margin:0 auto 0 0;font:italic 800 clamp(44px,7vw,76px)/.9 "Saira Condensed",Saira,sans-serif;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+#dock{position:absolute;left:calc(22px + var(--sl));right:calc(22px + var(--sr));bottom:calc(20px + var(--sb));max-width:1180px;margin:auto}
+#tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}#tabs button{padding:8px 14px 7px;min-height:44px;opacity:.72;border-bottom:3px solid transparent;font-weight:600;white-space:nowrap}#tabs button[aria-selected=true]{opacity:1;border-color:var(--red)}
+#row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:end}
+#panel{min-height:148px;display:flex;flex-direction:column;justify-content:flex-end}
+#panel p{margin:10px 0 0;max-width:62ch;color:#e4e4e2;font-size:15px}
+.rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center}.rows label{color:#cfcfcc;font-size:15px}.rows+.rows{margin-top:8px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{padding:8px 14px;min-height:44px;border-radius:6px;background:rgba(255,255,255,.12);display:flex;align-items:center;gap:8px}.seg button:hover{background:rgba(255,255,255,.2)}.seg button[aria-pressed=true]{background:#fff;color:#111;font-weight:600}
+.seg i,#board i,td i{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+.card{flex:0 0 176px;scroll-snap-align:center;text-align:left;border-radius:8px;padding:10px 12px;background:var(--glass);display:flex;flex-direction:column}.card b{font:700 20px/1.15 "Saira Condensed",Saira,sans-serif}.card span{font-size:13px;color:#d6d6d2;line-height:1.3}.card svg{width:100%;height:84px}.card path{fill:none;stroke:#fff;stroke-width:4.4;stroke-linejoin:round;opacity:.85}.card[aria-pressed=true]{outline:3px solid #fff;outline-offset:-3px}.card[aria-pressed=true] path{stroke:var(--red);opacity:1}
+.rm{flex-basis:216px;min-height:120px;justify-content:flex-end}.eve{background:linear-gradient(200deg,rgba(214,120,40,.75),rgba(96,18,20,.85) 60%)}.loft{background:linear-gradient(200deg,rgba(250,226,180,.8),rgba(94,112,130,.85) 65%)}.shop{background:linear-gradient(200deg,rgba(255,206,130,.75),rgba(44,60,52,.88) 55%)}.arcade{background:linear-gradient(200deg,rgba(255,42,138,.75),rgba(20,60,120,.88) 65%)}
+.pair{display:flex;gap:16px;align-items:center;margin-top:10px}#qr{flex:0 0 132px;height:132px;background:#fff;border-radius:6px;overflow:hidden}#qr svg{width:100%;height:100%;display:block}.pair p{margin:0 0 6px!important}#panel .code{font:700 34px/1 "Saira Condensed",monospace;letter-spacing:.08em;color:#fff;user-select:text;-webkit-user-select:text}.acts{display:flex;gap:8px;margin-top:10px}
+#side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;text-align:right}#sum{font-size:15px;color:#e4e4e2}#asp{font-size:15px;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:#e4e4e2}
+.pop{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,7,9,.6);z-index:5}.pop>*{background:#17181c;border-radius:10px;padding:24px;width:min(400px,calc(100vw - 36px));display:grid;gap:14px}.pop h2{margin:0;font:italic 800 32px/1 "Saira Condensed",Saira,sans-serif}.pop p{margin:0;color:#d6d6d2;font-size:15px}.pop input:not([type=range]),.pop select{font:600 18px Saira,sans-serif;color:#fff;background:#2a2c32;border:0;border-radius:6px;padding:12px;width:100%;min-height:48px}.pop input[type=range]{width:100%;height:32px;accent-color:var(--red)}
+@media(max-width:760px){#dock{left:14px;right:14px;bottom:calc(12px + var(--sb))}#top{left:16px;right:12px}#row{grid-template-columns:minmax(0,1fr);gap:12px}#side{flex-direction:row;align-items:center;text-align:left;flex-wrap:wrap}#side #go{flex:1;order:3;flex-basis:100%}#sum{flex:1}#panel{min-height:0}#tabs button{padding:8px 11px 7px}.card{flex-basis:154px}.card svg{height:70px}.seg button{padding:8px 11px;font-size:15px}.rows{gap:6px 10px}#qr{flex-basis:104px;height:104px}}
+@media(max-height:520px){#panel{min-height:0}.card svg{height:48px}.rm{min-height:84px}#top h1{font-size:40px}#tabs{margin-bottom:4px}#dock{bottom:calc(8px + var(--sb))}.rows{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}}
+</style>
+<section id="menu" class="scr">
+  <header id="top"><h1>Deslot</h1><claude-share></claude-share>
+    <button class="ic" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ic" id="set" aria-label="Sound and picture"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></header>
+  <div id="dock"><nav id="tabs" role="tablist"><button role="tab" data-t="race">Event</button><button role="tab" data-t="track">Track</button><button role="tab" data-t="room">Room</button><button role="tab" data-t="car">Car</button><button role="tab" data-t="ctl">Controller</button></nav>
+    <div id="row"><div id="panel"></div><div id="side"><span id="sum"></span><button id="asp">Use as controller</button><button class="cta" id="go">Race</button></div></div></div>
+</section>
+<style>
+#hud .l{position:absolute;left:calc(20px + var(--sl));top:calc(14px + var(--st));text-shadow:0 1px 10px rgba(0,0,0,.7)}#pos{font:italic 800 64px/.9 "Saira Condensed",Saira,sans-serif;font-variant-numeric:tabular-nums}#pos small{font-size:32px;opacity:.75}#lap{font-size:16px;white-space:pre-wrap;font-variant-numeric:tabular-nums}
+#board{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:3px;font-size:15px}#board li{display:grid;grid-template-columns:12px 74px auto;gap:8px;align-items:center;opacity:.86;font-variant-numeric:tabular-nums}#board .me{opacity:1;font-weight:600}
+#map{position:absolute;right:calc(16px + var(--sr));top:calc(12px + var(--st));width:150px;filter:drop-shadow(0 1px 6px rgba(0,0,0,.6))}#map path{fill:none;stroke:rgba(255,255,255,.85);stroke-width:3.4;stroke-linejoin:round}
+#trig{position:absolute;right:calc(20px + var(--sr));bottom:calc(20px + var(--sb));width:92px;height:min(270px,44vh);border-radius:14px;background:var(--glass);overflow:hidden;touch-action:none;cursor:grab}#trig:active{cursor:grabbing}#pw{position:absolute;inset:0;background:var(--red);transform-origin:bottom;transform:scaleY(0)}#trig span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-weight:600;font-size:14px;pointer-events:none}#trig::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 calc(12.5% - 2px),rgba(255,255,255,.16) calc(12.5% - 2px) 12.5%);pointer-events:none}
+#grip{position:absolute;right:calc(122px + var(--sr));bottom:calc(20px + var(--sb));width:14px;height:min(270px,44vh);border-radius:7px;background:var(--glass);overflow:hidden}#gr{position:absolute;inset:0;transform-origin:bottom;transform:scaleY(0);background:#fff}#gl2{position:absolute;right:calc(144px + var(--sr));bottom:calc(20px + var(--sb));text-align:right;text-shadow:0 1px 8px rgba(0,0,0,.8);font-size:14px;line-height:1.15}#gl2 b{display:block;font:italic 800 38px/1 "Saira Condensed",Saira,sans-serif;font-variant-numeric:tabular-nums}
+#btns{position:absolute;left:calc(18px + var(--sl));bottom:calc(20px + var(--sb));display:flex;gap:10px}
+#msg{position:fixed;left:50%;top:21%;transform:translate(-50%,-6px);opacity:0;transition:opacity .16s,transform .16s;pointer-events:none;font-weight:600;font-size:19px;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.85);width:max-content;max-width:92vw;z-index:3}#msg.on{opacity:1;transform:translate(-50%,0)}#msg.big{font:italic 800 clamp(44px,9vw,84px)/1 "Saira Condensed",Saira,sans-serif}
+#camv{position:fixed;z-index:4;left:calc(18px + var(--sl));bottom:calc(78px + var(--sb));width:176px;height:132px;border-radius:10px;overflow:hidden;background:#000}#camv video{position:absolute;width:2px;height:2px;opacity:.01}#camv canvas{width:100%;height:100%;display:block}body[data-s=menu] #camv{bottom:auto;top:calc(96px + var(--st))}
+#busy{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;font:italic 800 34px/1.1 "Saira Condensed",Saira,sans-serif;text-align:center;width:min(90vw,520px);text-shadow:0 2px 16px #000;pointer-events:none}
+@media(max-width:760px){#pos{font-size:52px}#map{width:118px}#board{font-size:14px}#msg{top:27%}#trig{width:104px;height:min(280px,38vh)}#grip{right:calc(134px + var(--sr));height:min(280px,38vh)}#gl2{right:calc(158px + var(--sr));bottom:calc(84px + var(--sb))}#camv{width:132px;height:99px}}
+</style>
+<section id="hud" class="scr">
+  <div class="l"><div id="pos"></div><div id="lap"></div><ul id="board"></ul></div>
+  <svg id="map" viewBox="0 0 120 74" aria-hidden="true"><path id="mapP"/><g id="dots"></g></svg>
+  <div id="gl2"><b id="spd">0</b>scale km/h</div><div id="grip" title="Grip used"><div id="gr"></div></div>
+  <div id="trig" role="slider" aria-label="Throttle trigger"><div id="pw"></div><span>Power</span></div>
+  <div id="btns"><button class="ic" id="pb" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button><button class="ic" id="camb" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M3 8h11v9H3zM14 11l6-3v9l-6-3"/></svg></button><button class="ic" id="fs2" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+</section>
+<style>
+#res>div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 40px);overflow:auto;background:rgba(16,17,20,.88);border-radius:12px;padding:24px}#res h2{margin:0 0 12px;font:italic 800 46px/1 "Saira Condensed",Saira,sans-serif}#res h3{margin:18px 0 8px;font:700 22px/1.1 "Saira Condensed",Saira,sans-serif}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}td,th{padding:7px 4px;text-align:left;border-bottom:1px solid rgba(255,255,255,.12)}th{font-weight:500;color:#c8c8c4;font-size:14px}td i{margin-right:8px}.me td{font-weight:600}.pt{display:grid;grid-template-columns:72px 1fr 30px;gap:8px;align-items:center;font-size:15px;margin:4px 0}.pt b{height:14px;background:var(--red);border-radius:3px;min-width:2px}.pt em{font-style:normal;text-align:right}#res .f{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}#res .f .cta{flex:1}
+</style>
+<section id="res" class="scr"><div><h2></h2><table><thead><tr><th></th><th>Driver</th><th>Time</th><th>Best lap</th><th>Offs</th></tr></thead><tbody id="resT"></tbody></table><div id="resS" hidden></div><div class="f"><button class="lite" id="home">Menu</button><button class="cta" id="again">Race again</button></div></div></section>
+<style>
+#pad{background:#121317;padding:calc(18px + var(--st)) calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl))}#pp{font:italic 800 52px/1 "Saira Condensed",Saira,sans-serif}#ps{min-height:46px;font-size:17px}#pgo,#prt{position:absolute;right:calc(18px + var(--sr));top:calc(18px + var(--st))}#ptz{position:absolute;left:calc(18px + var(--sl));right:calc(18px + var(--sr));top:calc(136px + var(--st));bottom:calc(18px + var(--sb));border-radius:20px;background:#24262c;overflow:hidden;touch-action:none}#ptf{position:absolute;inset:0;background:var(--lane);transform-origin:bottom;transform:scaleY(0)}#ptz::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 calc(10% - 3px),rgba(0,0,0,.28) calc(10% - 3px) 10%)}#ptz p{position:absolute;left:0;right:0;bottom:26px;margin:0;text-align:center;font-weight:600;z-index:1;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+</style>
+<section id="pad" class="scr"><div id="pp">Controller</div><div id="ps"></div><button class="cta" id="pgo" hidden>Start</button><button class="cta" id="prt" hidden>Try again</button><div id="ptz"><div id="ptf"></div><p>Press and slide up for power. Let go to brake.</p></div></section>
+<div id="camv" hidden><video id="cam" playsinline muted></video><canvas id="camc" width="352" height="264"></canvas></div>
+<div id="msg" role="status"></div><div id="busy">Setting up the track</div>
+<div id="pau" class="pop" hidden><div><h2>Paused</h2><button class="cta" id="res2">Resume</button><button class="lite" id="rs">Restart</button><button class="lite" id="qt">Menu</button></div></div>
+<div id="opt" class="pop" hidden><div><h2>Sound and picture</h2><label>Volume<input id="vol" type="range" min="0" max="1" step=".01"></label><label>Picture<select id="tier"><option value="auto">Automatic</option><option value="low">Fast</option><option value="medium">Balanced</option><option value="high">Best, needs a strong graphics card</option></select></label><p>Models by Eric Chadwick, Guido Odendahl, Fran Calvente, Rico Cilliers, sbtron, Maximillan Kamps, Microsoft and Poly Haven, from the Khronos glTF Sample Assets, simplified and recoloured here. CC0 and <a href="https://creativecommons.org/licenses/by/4.0/" style="color:#fff">CC BY 4.0</a>. Hand tracking: Google MediaPipe, Apache 2.0.</p><button class="cta" id="optx">Done</button></div></div>
+<div id="join" class="pop" hidden><form id="jf"><h2>Use as controller</h2><p>Type the code shown on the other device under Controller, Another device.</p><input id="jc" maxlength="4" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Four character code"><p id="jm"></p><button class="cta">Connect</button><button type="button" class="lite" id="jx">Cancel</button></form></div>
+<script src="js/qrcode.js"></script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
