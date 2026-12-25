@@ -3,7 +3,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { shadowTex, canvas } from './tex.js';
 export const COLORS = [{ n: 'Red', c: 0xc9131b, css: '#e5262e' }, { n: 'Blue', c: 0x0f45b8, css: '#3f86ff' }, { n: 'Yellow', c: 0xf0a800, css: '#ffc21f' }, { n: 'Green', c: 0x0c7a3a, css: '#2fc46b' }];
 const gl = new GLTFLoader(), cache = {};
-export const model = n => cache[n] ||= (async () => { const k = self.createImageBitmap; self.createImageBitmap = undefined; try { const p = gl.loadAsync(`models/${n}.glb`); return (await p).scene; } finally { self.createImageBitmap ||= k; } })();
+// The loader picks its image decoder at the moment parse() is called. Hiding createImageBitmap for that instant makes it use
+// plain <img> decoding, which works on pages whose security policy forbids fetching blob: addresses.
+export const model = n => cache[n] ||= (async () => { const r = await fetch(`models/${n}.glb`); if (!r.ok) throw new Error(n + ' ' + r.status); const b = await r.arrayBuffer(); return new Promise((ok, no) => { const k = self.createImageBitmap; try { self.createImageBitmap = undefined; gl.parse(b, 'models/', g => ok(g.scene), no); } finally { self.createImageBitmap = k; } }); })();
 export const glassFix = (o, color = 0x0b1216, op = .55) => o.traverse(m => { if (m.isMesh) for (const x of [].concat(m.material)) if (x.transmission > 0) { x.transmission = 0; x.thickness = 0; x.transparent = true; x.opacity = op; x.roughness = Math.min(x.roughness, .08); x.metalness = 0; x.color.set(color); x.depthWrite = false; } });
 let blob, beam;
 export async function makeCar(kind, lane) {
